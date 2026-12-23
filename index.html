@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>РИС-Дизайн — прогулка по шоуруму | ул. Буянова, 16, Самара</title>
+<meta name="description" content="Интерактивная прогулка по студии ремонта РИС-Дизайн: галерея проектов, зона материалов, дизайн-студия и витрины интерьеров.">
+<link rel="icon" href="assets/logo.webp">
+<style>
+  :root{
+    --bg:#f7f5f2; --ink:#1a1a1a; --muted:#6b6b6b; --line:#e6e3df;
+    --accent:#c5924a; --accent-2:#9c5f22; --ok:#3a6b4f;
+    --dark:#0d2019; --dark-2:#14342b; --sage:#9db3a4; --sage-light:#cfdccf;
+    --shadow:0 20px 60px rgba(20,20,20,.14);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;overflow:hidden}
+  body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--dark);color:var(--ink)}
+  #game{position:fixed;inset:0;display:block;touch-action:none;cursor:pointer}
+  #game:focus{outline:none}
+
+  /* ---------- шапка ---------- */
+  .topbar{
+    position:fixed;top:0;left:0;right:0;z-index:20;
+    display:flex;align-items:center;gap:14px;
+    padding:10px 16px;
+    background:rgba(247,245,242,.86);backdrop-filter:saturate(140%) blur(14px);
+    border-bottom:1px solid var(--line);
+  }
+  .topbar img.logo{height:42px;width:42px;border-radius:50%;object-fit:cover;background:#3a3a3a}
+  .topbar .titles{line-height:1.2;min-width:0}
+  .topbar .company{font-family:Georgia,"Times New Roman",serif;font-size:18px;letter-spacing:.02em;white-space:nowrap}
+  .topbar .addr{font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .topbar .spacer{flex:1}
+  .pill{
+    display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;
+    font-size:13px;font-weight:600;background:#fff;border:1px solid var(--line);white-space:nowrap;
+  }
+  .pill .dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+  .pill.done{background:var(--dark-2);color:#f4f2ee;border-color:var(--dark-2)}
+  .pill.done .dot{background:#8fd0a8}
+  .btn{
+    display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:999px;
+    font-weight:600;font-size:14px;border:1px solid transparent;cursor:pointer;text-decoration:none;
+    transition:box-shadow .2s,transform .15s;background:#fff;color:var(--ink);
+  }
+  .btn:active{transform:translateY(1px)}
+  .btn-dark{background:var(--ink);color:#fff}
+  .btn-dark:hover{box-shadow:var(--shadow)}
+  .btn-gold{background:var(--accent);color:#fff}
+  .btn-gold:hover{box-shadow:var(--shadow)}
+  #barProg{position:absolute;left:0;bottom:-1px;height:3px;width:100%}
+  #barProgFill{display:block;height:100%;width:0;background:var(--accent);transition:width .5s cubic-bezier(.22,1,.36,1)}
+  .welcome .quote{font-family:Georgia,serif;font-style:italic;color:var(--accent-2);font-size:14px;margin:0 0 8px}
+  #panelThumbs{display:none;gap:8px;margin:0 0 14px}
+  #panelThumbs.show{display:flex}
+  #panelThumbs button{border:2px solid transparent;border-radius:10px;padding:0;overflow:hidden;cursor:pointer;background:none;line-height:0}
+  #panelThumbs button.sel{border-color:var(--accent)}
+  #panelThumbs img{width:64px;height:46px;object-fit:cover;display:block}
+  .btn .show-sm{display:none}
+  @media (max-width:640px){ .topbar .addr{display:none} .btn .hide-sm{display:none} .btn .show-sm{display:inline} }
+
+  /* ---------- приветствие ---------- */
+  .welcome{
+    position:fixed;left:16px;bottom:16px;z-index:20;max-width:340px;
+    background:rgba(255,255,255,.94);border:1px solid var(--line);border-radius:16px;
+    padding:16px 18px;box-shadow:var(--shadow);
+  }
+  .welcome h2{font-family:Georgia,serif;font-weight:400;font-size:20px;margin:0 24px 6px 0}
+  .welcome p{margin:0;font-size:13.5px;line-height:1.5;color:#3d3d3d}
+  .welcome p b{color:var(--accent-2)}
+  .welcome .x{
+    position:absolute;top:8px;right:8px;width:32px;height:32px;border-radius:50%;
+    border:0;background:transparent;font-size:17px;cursor:pointer;color:var(--muted);
+  }
+  .welcome .x:hover{background:var(--bg);color:var(--ink)}
+  @media (max-width:640px){ .welcome{max-width:calc(100vw - 32px)} }
+
+  /* ---------- подсказка действия ---------- */
+  #prompt{
+    position:fixed;left:50%;bottom:22px;transform:translate(-50%,16px);z-index:21;
+    display:flex;align-items:center;gap:10px;padding:11px 18px;border-radius:999px;
+    background:var(--dark-2);color:#f4f2ee;font-size:14px;font-weight:600;
+    box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:.25s;white-space:nowrap;
+  }
+  #prompt.show{opacity:1;transform:translate(-50%,0)}
+  #prompt kbd{
+    background:var(--accent);color:#fff;border-radius:6px;padding:2px 8px;
+    font-family:inherit;font-size:12.5px;font-weight:700;
+  }
+
+  /* ---------- панель зоны ---------- */
+  #panel{
+    position:fixed;top:76px;right:16px;z-index:30;width:min(360px,calc(100vw - 32px));
+    background:#fff;border:1px solid var(--line);border-radius:20px;overflow:hidden;
+    box-shadow:var(--shadow);transform:translateX(24px);opacity:0;pointer-events:none;
+    transition:.3s cubic-bezier(.22,1,.36,1);
+  }
+  #panel.open{transform:none;opacity:1;pointer-events:auto}
+  #panel .ph{position:relative;height:180px;background:var(--dark-2)}
+  #panel .ph img{width:100%;height:100%;object-fit:cover;display:block}
+  #panel .ph .tag{
+    position:absolute;left:12px;bottom:12px;padding:5px 11px;border-radius:999px;
+    background:rgba(13,32,25,.82);color:#f4f2ee;font-size:11.5px;font-weight:600;letter-spacing:.04em;
+    text-transform:uppercase;
+  }
+  #panel .body{padding:18px 20px 20px}
+  #panel h3{font-family:Georgia,serif;font-weight:400;font-size:23px;margin:0 0 6px}
+  #panel .sub{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent-2);margin:0 0 10px}
+  #panel p{font-size:14px;line-height:1.6;color:#3d3d3d;margin:0 0 12px}
+  #panel ul{margin:0 0 16px;padding-left:18px;font-size:13.5px;line-height:1.65;color:#3d3d3d}
+  #panel .cta{display:flex;gap:8px;flex-wrap:wrap}
+  #panel .close{
+    position:absolute;top:10px;right:10px;width:34px;height:34px;border-radius:50%;
+    border:0;background:rgba(255,255,255,.92);font-size:17px;cursor:pointer;color:var(--ink);z-index:2;
+  }
+  #panel .close:hover{background:#fff}
+
+  /* ---------- миникарта и финал ---------- */
+  #minimap{
+    position:fixed;right:16px;bottom:16px;z-index:19;border-radius:12px;
+    border:1px solid rgba(255,255,255,.5);box-shadow:var(--shadow);background:var(--dark-2);
+  }
+  @media (max-width:640px){ #minimap{display:none} }
+  #finale{
+    position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;
+    background:rgba(13,32,25,.55);backdrop-filter:blur(4px);padding:20px;
+  }
+  #finale.open{display:flex}
+  #finale .card{
+    background:var(--bg);border-radius:24px;max-width:440px;width:100%;padding:32px 30px;
+    text-align:center;box-shadow:var(--shadow);
+  }
+  #finale .seal{
+    width:74px;height:74px;margin:0 auto 14px;border-radius:50%;
+    border:2px solid var(--accent);display:flex;align-items:center;justify-content:center;
+    font-family:Georgia,serif;font-size:25px;color:var(--accent-2);background:#fff;
+  }
+  #finale h2{font-family:Georgia,serif;font-weight:400;font-size:26px;margin:0 0 8px}
+  #finale p{font-size:14.5px;line-height:1.6;color:#3d3d3d;margin:0 0 20px}
+  #finale .cta{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+</style>
+</head>
+<body>
+
+<canvas id="game" tabindex="0" aria-label="Шоурум РИС-Дизайн: WASD или стрелки — движение, E — осмотреть зону"></canvas>
+
+<header class="topbar">
+  <img class="logo" src="assets/logo.webp" alt="РИС дизайн">
+  <div class="titles">
+    <div class="company">РИС-Дизайн</div>
+    <div class="addr">Студия ремонта · ул. Буянова, 16, Самара · Пн–Пт 10:00–18:00</div>
+  </div>
+  <div class="spacer"></div>
+  <span class="pill" id="progress"><span class="dot"></span><span id="progressText">Осмотрено: 0 из 6</span></span>
+  <a class="btn btn-dark" href="tel:+78462053236">☎ <span class="hide-sm">+7 (846) 205-32-36</span><span class="show-sm">Позвонить</span></a>
+  <div id="barProg"><i id="barProgFill"></i></div>
+</header>
+
+<div class="welcome" id="welcome">
+  <button class="x" id="welcomeClose" aria-label="Закрыть">✕</button>
+  <h2>Добро пожаловать в шоурум</h2>
+  <p class="quote">«От проекта до переезда — с одной компанией»</p>
+  <p>Пройдитесь по студии: <b>WASD</b> или стрелки (в любой раскладке), клик — идти туда. Подойдите к золотым меткам и нажмите <b>E</b> или <b>Enter</b> — расскажем о каждом уголке. Осмотрите все 6 зон.</p>
+</div>
+
+<div id="prompt"><kbd>E</kbd><span id="promptText">Смотреть</span></div>
+
+<aside id="panel" aria-live="polite">
+  <div class="ph">
+    <button class="close" id="panelClose" aria-label="Закрыть">✕</button>
+    <img id="panelImg" src="" alt="">
+    <span class="tag" id="panelTag"></span>
+  </div>
+  <div class="body">
+    <h3 id="panelTitle"></h3>
+    <p class="sub" id="panelSub"></p>
+    <p id="panelText"></p>
+    <ul id="panelList"></ul>
+    <div id="panelThumbs"></div>
+    <div class="cta">
+      <a class="btn btn-gold" href="tel:+78462053236">Обсудить проект</a>
+      <a class="btn" href="https://t.me/+79171647077" target="_blank" rel="noopener">Telegram ↗</a>
+    </div>
+  </div>
+</aside>
+
+<canvas id="minimap" width="168" height="108"></canvas>
+
+<div id="finale">
+  <div class="card">
+    <div class="seal">РИС</div>
+    <h2>Вы осмотрели шоурум</h2>
+    <p>Дизайн-проект, ремонт под ключ, материалы и мебель — всё в одном месте, на ул. Буянова, 16. Заходите на кофе, обсудим ваш проект.</p>
+    <div class="cta">
+      <a class="btn btn-dark" href="tel:+78462053236">☎ +7 (846) 205-32-36</a>
+      <button class="btn" id="finaleClose">Погулять ещё</button>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ================= мир ================= */
+const W = 1680, H = 1080;
+const cv = document.getElementById('game'), ctx = cv.getContext('2d');
+const mm = document.getElementById('minimap'), mmx = mm.getContext('2d');
+let VW = innerWidth, VH = innerHeight, DPR = Math.min(devicePixelRatio || 1, 2);
+function resize(){
+  VW = innerWidth; VH = innerHeight; DPR = Math.min(devicePixelRatio || 1, 2);
+  cv.width = VW * DPR; cv.height = VH * DPR;
+  cv.style.width = VW + 'px'; cv.style.height = VH + 'px';
+}
+addEventListener('resize', resize); resize();
+
+/* палитра сайта РИС-Дизайн */
+const C = {
+  floor1:'#dec7a5', floor2:'#d5ba94', floorLine:'rgba(120,90,55,.16)',
+  wallTop:'#14342b', wallFront:'#0d2019', sage:'#9db3a4', sageL:'#b9cabd',
+  cream:'#efe9dd', beige:'#d8c7a8', wood:'#a57e52', woodD:'#7c5a38',
+  dark:'#26221e', brass:'#c5924a', brassD:'#9c5f22', paper:'#f7f5f2',
+  greenFabric:'#17503f', marble:'#e9e7e2',
+};
+
+/* картинки для стендов и панелей */
+const IMG = {};
+function loadImg(key, src){ const im = new Image(); im.src = src; IMG[key] = im; return im; }
+loadImg('c1','assets/cover-zhk-volzhskie-ogni-112-kvm.webp');
+loadImg('c2','assets/cover-zhk-imperial-91-kvm.webp');
+loadImg('c3','assets/cover-prkt-karla-marksa-97-kvm.webp');
+loadImg('c4','assets/cover-ul-molodogvardeyskaya.webp');
+loadImg('bed','assets/photo1.webp');
+loadImg('logo','assets/logo.webp');
+
+/* ================= зоны ================= */
+const ZONES = [
+  { id:'entry', x:835, y:885, r:125, tag:'Начало пути', title:'Вход и ресепшн',
+    sub:'ул. Буянова, 16 · тёмный фасад, стекло, круглый логотип',
+    img:'assets/entrance.jpg',
+    text:'Как на фото с Яндекс Карт: тёмный глянцевый фасад, витрины и вывеска студии ремонта. Сюда приходят с идеей, а уходят с проектом, сметой и сроками.',
+    list:['Пн–Пт с 10:00 до 18:00','+7 (846) 205-32-36','Первый разговор — без обязательств'] },
+  { id:'gallery', x:310, y:330, r:170, tag:'Портфолио', title:'Галерея проектов',
+    sub:'Реализованные квартиры и дизайн-проекты',
+    img:'assets/cover-zhk-volzhskie-ogni-112-kvm.webp',
+    text:'На стендах — наши работы: ЖК «Волжские огни», «Империал», проспект Карла Маркса, Молодогвардейская. Полные альбомы по комнатам смотрите на сайте студии.',
+    list:['Дизайн-проекты — 3D-визуализации','Реализованные объекты — фото после ремонта','Более 300 фотографий работ'],
+    thumbs:['assets/cover-zhk-volzhskie-ogni-112-kvm.webp','assets/cover-zhk-imperial-91-kvm.webp','assets/cover-prkt-karla-marksa-97-kvm.webp','assets/cover-ul-molodogvardeyskaya.webp'] },
+  { id:'materials', x:860, y:265, r:165, tag:'Шоурум', title:'Зона материалов',
+    sub:'Обои · плитка · двери · декор · мебель',
+    img:'assets/bathroom.jpg',
+    text:'Образцы, которые лежат на витринах студии: обои, плитка, двери, декор, мебель и стеклянные душевые. Всё можно потрогать и сочетать между собой прямо здесь.',
+    list:['Подбор и поставка материалов','Взаимодействие с производителями','Доставка сразу на объект'] },
+  { id:'studio', x:1260, y:340, r:180, tag:'Команда', title:'Дизайн-студия',
+    sub:'Два рабочих места у окна — как в проекте студии',
+    img:'assets/studio.jpg',
+    text:'Здесь рождаются планировки и визуализации: чертежи, перечни материалов и сметы. Дизайн-проект мы ведём до реализации, а не кладём папку на полку.',
+    list:['Планировочные решения','Реалистичные 3D-визуализации','Планы, сметы и спецификации'] },
+  { id:'living', x:1360, y:640, r:180, tag:'Витрина', title:'Гостиная и TV-зона',
+    sub:'Шалфейная стена, бежевый диван, мебель на заказ',
+    img:'assets/living.jpg',
+    text:'Витрина в фирменной гамме студии: приглушённо-зелёная стена с рейками и подсветкой, светлое дерево пола, мраморные столики. Такую мебель делаем на заказ под проект.',
+    list:['Корпусная и мягкая мебель','Встроенные шкафы и стеллажи','Свет под сценарии жизни'] },
+  { id:'bedroom', x:330, y:700, r:180, tag:'Витрина', title:'Спальня из проекта',
+    sub:'Изумрудный текстиль, дерево, латунь',
+    img:'assets/photo1.webp',
+    text:'Уголок из дизайн-проекта: глубокий зелёный бархат, панели из тёмного дерева и латунные светильники. Тот самый «зелёный интерьер», с которого начался фирменный цвет студии.',
+    list:['Дизайн-проект под ключ','Ремонт с договором и сметой','Поэтапная оплата'] },
+];
+const visited = new Set();
+let activeZone = null;
+
+/* мебель: x,y,w,h, type — и коллизии */
+const FURN = [
+  // ресепшн
+  {x:745,y:792,w:200,h:56,t:'desk'},
+  // галерея: стенды у стены
+  {x:140,y:150,w:150,h:34,t:'easel',img:'c1',cap:'Волжские огни · 112 м²'},
+  {x:330,y:150,w:150,h:34,t:'easel',img:'c2',cap:'Империал · 91 м²'},
+  {x:520,y:150,w:150,h:34,t:'easel',img:'c3',cap:'Карла Маркса · 97 м²'},
+  // материалы: полка с образцами у стены
+  {x:740,y:112,w:240,h:44,t:'shelf'},
+  // дизайн-студия: стол у окна + диван
+  {x:1040,y:150,w:440,h:58,t:'studioDesk'},
+  {x:1050,y:330,w:230,h:64,t:'sofa',col:'#7e9a8a'},
+  // гостиная: диван, столики, ТВ-тумба
+  {x:1180,y:700,w:280,h:70,t:'sofa',col:'#d8c7a8'},
+  {x:1490,y:705,w:56,h:56,t:'table'},{x:1558,y:705,w:56,h:56,t:'table'},
+  {x:1230,y:485,w:330,h:40,t:'tvwall'},
+  // спальня-витрина
+  {x:170,y:600,w:320,h:190,t:'bed'},
+  {x:140,y:585,w:56,h:64,t:'night'},{x:510,y:585,w:56,h:64,t:'night'},
+  // остров с образцами в центре зала
+  {x:655,y:535,w:340,h:72,t:'island'},
+  // гостиная: столик, кресло, торшер, книжный стеллаж у правой стены
+  {x:1275,y:612,w:150,h:44,t:'coffee'},
+  {x:1120,y:745,w:72,h:66,t:'chair',col:'#7e9a8a'},
+  {x:1095,y:675,w:40,h:40,t:'floorlamp'},
+  {x:1548,y:240,w:62,h:190,t:'bookcase'},
+  // образцы дверей и плитки у зоны материалов
+  {x:698,y:225,w:56,h:96,t:'door',col:'#e8e2d4'},{x:792,y:225,w:56,h:96,t:'door',col:'#17503f'},
+  {x:915,y:250,w:92,h:66,t:'tiles'},
+  // оттоманка у кровати и растения
+  {x:240,y:802,w:210,h:52,t:'bench',col:'#efe9dd'},
+  {x:990,y:860,w:44,h:44,t:'plant'},{x:640,y:880,w:44,h:44,t:'plant'},
+  {x:92,y:430,w:44,h:44,t:'plant'},{x:1552,y:452,w:44,h:44,t:'plant'},
+  {x:90,y:900,w:150,h:44,t:'bench'},
+  // тотем с логотипом у ресепшн
+  {x:968,y:742,w:52,h:120,t:'totem'},
+];
+const colliders = FURN.map(f => ({x:f.x, y:f.y, w:f.w, h:f.h}));
+/* стены */
+const WALLS = [
+  {x:36,y:36,w:W-72,h:26},{x:36,y:H-96,w:690,h:26},{x:980,y:H-96,w:W-1016,h:26},
+  {x:62,y:62,w:W-124,h:118}, /* задняя стена с окном — ход закрыт */
+  {x:36,y:36,w:26,h:H-72},{x:W-62,y:36,w:26,h:H-72},
+];
+
+/* ================= игрок ================= */
+const player = { x:835, y:930, vx:0, vy:0, face:1, walk:0, moving:false };
+{ /* ?at=x,y — старт в точке (для скриншотов и прямых ссылок на зоны) */
+  const q = new URLSearchParams(location.search).get('at');
+  if(q){ const [x,y] = q.split(',').map(Number); if(x && y){ player.x = x; player.y = y; } }
+}
+let target = null;
+const keys = {};
+/* Управление по физическим клавишам (e.code): работает в русской и английской раскладке */
+const KEY_ACTIONS = {
+  KeyW:'up', ArrowUp:'up', KeyS:'down', ArrowDown:'down',
+  KeyA:'left', ArrowLeft:'left', KeyD:'right', ArrowRight:'right',
+  KeyE:'interact', Enter:'interact',
+};
+const KEY_FALLBACK = { w:'up', s:'down', a:'left', d:'right', e:'interact',
+                       'ц':'up', 'ы':'down', 'ф':'left', 'в':'right', 'у':'interact' };
+function keyAction(e){
+  if(KEY_ACTIONS[e.code]) return KEY_ACTIONS[e.code];
+  return KEY_FALLBACK[(e.key || '').toLowerCase()] || null;
+}
+addEventListener('keydown', e => {
+  const a = keyAction(e);
+  if(a) keys[a] = true;
+  if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code)) e.preventDefault();
+  if(a === 'interact' && !e.repeat && activeZone) openPanel(activeZone);
+  if(e.key === 'Escape') closePanel();
+});
+addEventListener('keyup', e => { const a = keyAction(e); if(a) keys[a] = false; });
+addEventListener('blur', () => { for(const k in keys) keys[k] = false; });
+try { cv.focus({preventScroll:true}); } catch(_){ cv.focus(); }
+
+const camSm = {x:0, y:0, init:false};
+function camPos(){
+  const s = Math.max(VW / 1280, VH / 800, 0.55);
+  const cx = Math.min(Math.max(player.x - VW/s/2, 0), Math.max(W - VW/s, 0));
+  const cy = Math.min(Math.max(player.y - VH/s/2, 0), Math.max(H - VH/s, 0));
+  return {s, x:cx, y:cy};
+}
+cv.addEventListener('pointerdown', e => {
+  try { cv.focus({preventScroll:true}); } catch(_){}
+  if (e.target !== cv) return;
+  const {s,x,y} = camPos();
+  target = { x: x + e.clientX/s, y: y + e.clientY/s };
+});
+
+/* ================= статичный фон ================= */
+const bg = document.createElement('canvas'); bg.width = W; bg.height = H;
+function rr(g,x,y,w,h,r){ g.beginPath(); g.roundRect(x,y,w,h,r); }
+function drawStatic(){
+  const g = bg.getContext('2d');
+  g.fillStyle = '#8d8a84'; g.fillRect(0,0,W,H);
+  /* тротуар у входа */
+  g.fillStyle = '#a9a49b'; g.fillRect(0,H-120,W,120);
+  g.strokeStyle = 'rgba(60,55,48,.25)'; g.lineWidth = 2;
+  for(let x=0;x<W;x+=120){ g.beginPath(); g.moveTo(x,H-120); g.lineTo(x,H); g.stroke(); }
+  g.beginPath(); g.moveTo(0,H-60); g.lineTo(W,H-60); g.stroke();
+  /* пол-ёлочка / доска */
+  g.save(); rr(g,62,62,W-124,H-182,10); g.clip();
+  g.fillStyle = C.floor1; g.fillRect(62,62,W-124,H-182);
+  let row = 0;
+  for(let y=62; y<H-120; y+=64, row++){
+    for(let x=62 - (row%2)*170; x<W-62; x+=340){
+      g.fillStyle = ((Math.round(x/340) + row) % 2 === 0) ? C.floor1 : C.floor2;
+      g.fillRect(x,y,340,64);
+      g.strokeStyle = C.floorLine; g.lineWidth = 1.5; g.strokeRect(x,y,340,64);
+      g.strokeStyle = 'rgba(120,90,55,.06)';
+      for(let i=1;i<3;i++){ g.beginPath(); g.moveTo(x+10,y+i*20); g.lineTo(x+330,y+i*20+4); g.stroke(); }
+    }
+  }
+  /* ковры */
+  g.fillStyle = '#e6ddcb'; rr(g,1140,520,470,300,14); g.fill();
+  g.strokeStyle = 'rgba(156,95,34,.35)'; g.lineWidth = 3; rr(g,1156,536,438,268,10); g.stroke();
+  g.fillStyle = '#e9e2d2'; rr(g,120,540,520,340,14); g.fill();
+  g.strokeStyle = 'rgba(156,95,34,.30)'; g.lineWidth = 3; rr(g,136,556,488,308,10); g.stroke();
+  g.fillStyle = 'rgba(23,80,63,.10)';
+  for(let ry=590; ry<840; ry+=52) for(let rx=180; rx<600; rx+=52){
+    g.save(); g.translate(rx,ry); g.rotate(Math.PI/4); g.fillRect(-7,-7,14,14); g.restore();
+  }
+  g.restore();
+  /* задняя стена (2.5D): галерея слева, рейки по центру, окно студии справа */
+  g.fillStyle = '#ece5d8'; g.fillRect(62,62,W-124,116);
+  g.fillStyle = '#e2e9de'; g.fillRect(1010,62,W-1010-62,116);
+  /* рейки по центру, за полкой с образцами */
+  g.strokeStyle = 'rgba(23,80,63,.28)'; g.lineWidth = 3;
+  for(let x=716;x<1004;x+=18){ g.beginPath(); g.moveTo(x,66); g.lineTo(x,174); g.stroke(); }
+  /* латунная планка для картин над галереей */
+  g.fillStyle = C.brass; g.fillRect(120,84,560,5);
+  /* окно дизайн-студии: светлый проём, рама, город за стеклом */
+  const winG = g.createLinearGradient(0,80,0,172);
+  winG.addColorStop(0,'#eef3ec'); winG.addColorStop(1,'#d9e2d8');
+  g.fillStyle = winG; g.fillRect(1120,82,300,90);
+  g.fillStyle = 'rgba(120,140,128,.35)';
+  [1140,1190,1260,1330,1380].forEach((bx,i)=>{ g.fillRect(bx,130-(i%3)*10,42,42); });
+  g.strokeStyle = '#5d4630'; g.lineWidth = 7; g.strokeRect(1120,82,300,90);
+  g.lineWidth = 4;
+  [1220,1320].forEach(wx=>{ g.beginPath(); g.moveTo(wx,82); g.lineTo(wx,172); g.stroke(); });
+  g.beginPath(); g.moveTo(1120,127); g.lineTo(1420,127); g.stroke();
+  /* маленькая рама с зеленью справа от окна */
+  g.fillStyle = '#2c2824'; g.fillRect(1452,92,86,64);
+  g.fillStyle = '#7e9a8a'; g.fillRect(1459,99,72,50);
+  g.fillStyle = '#17503f'; g.beginPath(); g.arc(1495,124,17,0,7); g.fill();
+  /* плинтус и мягкая тень у стены */
+  g.fillStyle = '#faf7f1'; g.fillRect(62,172,W-124,7);
+  const ao = g.createLinearGradient(0,178,0,212);
+  ao.addColorStop(0,'rgba(60,45,25,.14)'); ao.addColorStop(1,'rgba(60,45,25,0)');
+  g.fillStyle = ao; g.fillRect(62,179,W-124,34);
+  /* тень вдоль боковых стен */
+  const aoL = g.createLinearGradient(62,0,104,0);
+  aoL.addColorStop(0,'rgba(60,45,25,.13)'); aoL.addColorStop(1,'rgba(60,45,25,0)');
+  g.fillStyle = aoL; g.fillRect(62,62,42,H-182);
+  /* наружные стены: тёмный глянцевый фасад, как на ул. Буянова */
+  g.fillStyle = C.wallTop;
+  g.fillRect(36,36,W-72,26); g.fillRect(36,36,26,H-72); g.fillRect(W-62,36,26,H-72);
+  g.fillRect(36,H-96,690,26); g.fillRect(980,H-96,W-1016,26);
+  /* витринное стекло у входа */
+  g.fillStyle = 'rgba(150,180,175,.55)';
+  g.fillRect(120,H-96,430,26); g.fillRect(1130,H-96,430,26);
+  g.strokeStyle = C.dark; g.lineWidth = 4;
+  for(let x=120;x<=550;x+=86){ g.beginPath(); g.moveTo(x,H-96); g.lineTo(x,H-70); g.stroke(); }
+  for(let x=1130;x<=1560;x+=86){ g.beginPath(); g.moveTo(x,H-96); g.lineTo(x,H-70); g.stroke(); }
+  /* дверной проём */
+  g.fillStyle = '#3b3733'; g.fillRect(726,H-96,254,26);
+  g.fillStyle = 'rgba(190,215,208,.8)'; g.fillRect(740,H-92,100,18); g.fillRect(856,H-92,100,18);
+  /* надпись на асфальте */
+  g.fillStyle = 'rgba(255,255,255,.75)'; g.font = '600 21px Georgia, serif'; g.textAlign = 'center';
+  g.fillText('СТУДИЯ РЕМОНТА · РИС-Дизайн · ул. Буянова, 16', W/2, H-30);
+  /* подпись зоны материалов на стене */
+  g.fillStyle = 'rgba(20,52,43,.75)'; g.font = '600 19px Inter, sans-serif'; g.textAlign = 'left';
+  g.fillText('ОБРАЗЦЫ МАТЕРИАЛОВ', 742, 182);
+}
+drawStatic();
+
+/* ================= отрисовка мебели ================= */
+function shadow(g,x,y,w,h){ g.fillStyle='rgba(60,45,25,.16)'; rr(g,x+5,y+h-8,w,12,6); g.fill(); }
+function drawFurniture(g,f,t){
+  shadow(g,f.x,f.y,f.w,f.h);
+  if(f.t==='easel'){
+    g.fillStyle = C.woodD; g.fillRect(f.x+f.w/2-4,f.y+18,8,f.h);
+    g.fillStyle = '#2c2824'; rr(g,f.x-4,f.y-72,f.w+8,86,8); g.fill();
+    const im = IMG[f.img];
+    g.save(); rr(g,f.x+3,f.y-65,f.w-6,72,6); g.clip();
+    if(im && im.complete && im.naturalWidth){
+      const sc = Math.max((f.w-6)/im.naturalWidth, 72/im.naturalHeight);
+      g.drawImage(im, f.x+3-(im.naturalWidth*sc-(f.w-6))/2, f.y-65, im.naturalWidth*sc, im.naturalHeight*sc);
+    } else { g.fillStyle = C.sageL; g.fillRect(f.x,f.y-65,f.w,72); }
+    g.restore();
+    g.fillStyle = C.brass; g.fillRect(f.x-4,f.y+12,f.w+8,5);
+    if(f.cap){
+      g.font = '600 12px Inter,sans-serif';
+      const tw = g.measureText(f.cap).width + 18;
+      g.fillStyle = '#fbf8f2'; rr(g, f.x+f.w/2-tw/2, f.y+20, tw, 19, 9); g.fill();
+      g.strokeStyle = C.brass; g.lineWidth = 1.5; g.stroke();
+      g.fillStyle = '#5d4630'; g.textAlign = 'center'; g.fillText(f.cap, f.x+f.w/2, f.y+34);
+    }
+  }
+  else if(f.t==='desk'){
+    g.fillStyle = C.wallTop; rr(g,f.x,f.y+14,f.w,f.h,10); g.fill();
+    g.fillStyle = C.cream; rr(g,f.x,f.y,f.w,20,10); g.fill();
+    const s = f.x+f.w/2;
+    g.fillStyle = C.brass; g.beginPath(); g.arc(s,f.y-16,26,0,7); g.fill();
+    g.fillStyle = '#f7f5f2'; g.beginPath(); g.arc(s,f.y-16,22,0,7); g.fill();
+    g.fillStyle = C.wallTop; g.font = '700 15px Georgia,serif'; g.textAlign='center';
+    g.fillText('РИС', s, f.y-11);
+    /* подвесные светильники над стойкой */
+    [f.x+38, f.x+f.w-38].forEach(px=>{
+      const gr = g.createRadialGradient(px,f.y-26,2,px,f.y-26,52);
+      gr.addColorStop(0,'rgba(255,220,150,.5)'); gr.addColorStop(1,'rgba(255,220,150,0)');
+      g.fillStyle = gr; g.beginPath(); g.arc(px,f.y-26,52,0,7); g.fill();
+      g.strokeStyle = '#4a3a26'; g.lineWidth = 2;
+      g.beginPath(); g.moveTo(px,f.y-58); g.lineTo(px,f.y-34); g.stroke();
+      g.fillStyle = C.brass;
+      g.beginPath(); g.moveTo(px-11,f.y-24); g.lineTo(px+11,f.y-24); g.lineTo(px+5,f.y-36); g.lineTo(px-5,f.y-36); g.closePath(); g.fill();
+    });
+  }
+  else if(f.t==='shelf'){
+    g.fillStyle = C.wood; rr(g,f.x,f.y,f.w,f.h,8); g.fill();
+    const cols = ['#9db3a4','#cbbfa5','#17503f','#e9e7e2','#8aa0b4','#d8c7a8'];
+    cols.forEach((c,i)=>{ g.fillStyle=c; rr(g,f.x+10+i*38,f.y+7,30,f.h-14,4); g.fill(); });
+  }
+  else if(f.t==='studioDesk'){
+    g.fillStyle = C.wood; rr(g,f.x,f.y+16,f.w,42,8); g.fill();
+    g.fillStyle = '#b08b5e'; rr(g,f.x,f.y,f.w,20,8); g.fill();
+    [f.x+90, f.x+f.w-150].forEach(mx=>{
+      g.fillStyle = '#17181a'; rr(g,mx,f.y-46,92,58,6); g.fill();
+      g.fillStyle = '#46525e'; g.fillRect(mx+6,f.y-40,80,46);
+      g.fillStyle = '#c9ccd0'; g.fillRect(mx+38,f.y+8,16,8);
+      /* стул перед столом: спинка со стороны зрителя */
+      g.fillStyle = '#22382f'; rr(g,mx+8,f.y+36,76,36,12); g.fill();
+      g.fillStyle = '#33503f'; rr(g,mx+14,f.y+40,64,12,6); g.fill();
+    });
+    g.fillStyle = 'rgba(38,34,30,.85)';
+    g.font = '600 15px Inter,sans-serif'; g.textAlign='left';
+    g.fillText('дизайн', f.x+14, f.y+44);
+  }
+  else if(f.t==='sofa'){
+    g.fillStyle = f.col; rr(g,f.x,f.y+12,f.w,f.h,16); g.fill();
+    g.fillStyle = 'rgba(255,255,255,.35)'; rr(g,f.x+8,f.y+6,f.w-16,20,10); g.fill();
+    g.fillStyle = 'rgba(0,0,0,.13)';
+    rr(g,f.x+12,f.y+28,f.w/2-18,f.h-36,10); g.fill(); rr(g,f.x+f.w/2+6,f.y+28,f.w/2-18,f.h-36,10); g.fill();
+  }
+  else if(f.t==='table'){
+    g.fillStyle = C.marble; g.beginPath(); g.arc(f.x+f.w/2,f.y+f.h/2,Math.min(f.w,f.h)/2,0,7); g.fill();
+    g.strokeStyle = 'rgba(120,120,115,.5)'; g.lineWidth=2; g.stroke();
+    g.strokeStyle = 'rgba(150,150,145,.45)';
+    g.beginPath(); g.moveTo(f.x+10,f.y+20); g.lineTo(f.x+34,f.y+38); g.lineTo(f.x+52,f.y+30); g.stroke();
+  }
+  else if(f.t==='tvwall'){
+    g.fillStyle = C.wallTop; rr(g,f.x,f.y,f.w,f.h,8); g.fill();
+    g.fillStyle = 'rgba(244,242,238,.28)';
+    for(let x=f.x+12;x<f.x+f.w-8;x+=16) g.fillRect(x,f.y+3,5,f.h-6);
+    g.fillStyle = '#101214'; rr(g,f.x+f.w/2-95,f.y-58,190,74,8); g.fill();
+    /* ТВ листает работы студии */
+    const shows = [
+      {img:'c1', cap:'Волжские огни · 112 м²'}, {img:'c2', cap:'Империал · 91 м²'},
+      {img:'c3', cap:'Карла Маркса · 97 м²'}, {img:'c4', cap:'Молодогвардейская · 147 м²'},
+    ];
+    const show = shows[Math.floor(t/3500) % 4];
+    const im = IMG[show.img];
+    g.save(); rr(g,f.x+f.w/2-87,f.y-50,174,58,5); g.clip();
+    if(im && im.complete && im.naturalWidth){
+      const sc = Math.max(174/im.naturalWidth, 58/im.naturalHeight);
+      g.drawImage(im, f.x+f.w/2-87-(im.naturalWidth*sc-174)/2, f.y-50, im.naturalWidth*sc, im.naturalHeight*sc);
+    } else { g.fillStyle = '#33414b'; g.fillRect(f.x+f.w/2-87,f.y-50,174,58); }
+    g.restore();
+    g.fillStyle = 'rgba(244,242,238,.85)'; g.font='600 11px Inter,sans-serif'; g.textAlign='center';
+    g.fillText(show.cap, f.x+f.w/2, f.y-2);
+  }
+  else if(f.t==='bed'){
+    g.fillStyle = '#5d4630'; rr(g,f.x,f.y-26,f.w,38,12); g.fill();
+    g.fillStyle = C.greenFabric; rr(g,f.x,f.y+6,f.w,f.h-6,14); g.fill();
+    g.fillStyle = '#1d6a54'; rr(g,f.x+10,f.y+14,f.w-20,f.h-44,10); g.fill();
+    g.fillStyle = '#f4f2ee';
+    rr(g,f.x+18,f.y+16,f.w/2-28,34,10); g.fill(); rr(g,f.x+f.w/2+10,f.y+16,f.w/2-28,34,10); g.fill();
+    g.fillStyle = C.cream; rr(g,f.x+16,f.y+f.h-44,f.w-32,30,8); g.fill();
+    g.fillStyle = C.brass; g.fillRect(f.x+16,f.y+f.h-50,f.w-32,4);
+    g.fillStyle = '#c5924a'; rr(g,f.x+f.w/2-24,f.y+52,48,20,8); g.fill();
+  }
+  else if(f.t==='night'){
+    g.fillStyle = C.wood; rr(g,f.x,f.y,f.w,f.h,8); g.fill();
+    g.strokeStyle = '#4a3a26'; g.lineWidth = 3;
+    g.beginPath(); g.moveTo(f.x+f.w/2, f.y+4); g.lineTo(f.x+f.w/2, f.y-12); g.stroke();
+    g.fillStyle = C.brass; g.beginPath(); g.arc(f.x+f.w/2,f.y-12,11,0,7); g.fill();
+    g.fillStyle = 'rgba(255,214,140,.85)';
+    const gr = g.createRadialGradient(f.x+f.w/2,f.y-12,2,f.x+f.w/2,f.y-12,44);
+    gr.addColorStop(0,'rgba(255,220,150,.55)'); gr.addColorStop(1,'rgba(255,220,150,0)');
+    g.fillStyle = gr; g.beginPath(); g.arc(f.x+f.w/2,f.y-12,44,0,7); g.fill();
+  }
+  else if(f.t==='plant'){
+    g.fillStyle = '#8a6f4d'; rr(g,f.x+8,f.y+26,28,18,5); g.fill();
+    g.strokeStyle = '#4a6b52'; g.lineWidth = 4;
+    const sway = Math.sin(t/900 + f.x) * 2.5;
+    [[-12,-16],[0,-24],[12,-16]].forEach(d=>{
+      g.beginPath(); g.moveTo(f.x+f.w/2,f.y+28);
+      g.quadraticCurveTo(f.x+f.w/2+d[0],f.y+12,f.x+f.w/2+d[0]*1.6+sway,f.y+d[1]); g.stroke();
+    });
+    g.fillStyle = '#5b8266';
+    [[-19,-18],[-4,-27],[14,-20]].forEach(d=>{
+      g.beginPath(); g.ellipse(f.x+f.w/2+d[0]*1.6+sway, f.y+d[1], 6, 3.5, d[0]/8, 0, 7); g.fill();
+    });
+  }
+  else if(f.t==='island'){
+    g.fillStyle = '#6d5136'; rr(g,f.x,f.y+16,f.w,f.h-10,10); g.fill();
+    g.fillStyle = 'rgba(0,0,0,.18)';
+    for(let i=1;i<4;i++) g.fillRect(f.x+i*f.w/4, f.y+24, 2, f.h-26);
+    g.fillStyle = C.brass; [0.22,0.5,0.78].forEach(k=>g.fillRect(f.x+f.w*k-10,f.y+f.h-16,20,4));
+    g.fillStyle = C.marble; rr(g,f.x-6,f.y-4,f.w+12,28,10); g.fill();
+    g.strokeStyle = 'rgba(130,130,125,.4)'; g.lineWidth = 1.5;
+    g.beginPath(); g.moveTo(f.x+30,f.y+8); g.lineTo(f.x+90,f.y+16); g.lineTo(f.x+150,f.y+6); g.stroke();
+    /* книги, ваза с пампасом и доска образцов */
+    const bookCols = ['#17503f','#c5924a','#e8e2d4'];
+    bookCols.forEach((c,i)=>{ g.fillStyle=c; rr(g,f.x+18+i*3,f.y-16+i*7,52,9,2); g.fill(); });
+    g.strokeStyle = '#cbb98f'; g.lineWidth = 2.5;
+    [-14,-5,4,13].forEach(dx=>{
+      g.beginPath(); g.moveTo(f.x+f.w/2,f.y+2);
+      g.quadraticCurveTo(f.x+f.w/2+dx,f.y-22,f.x+f.w/2+dx*1.7,f.y-38); g.stroke();
+    });
+    g.fillStyle = '#8a6f4d';
+    g.beginPath(); g.moveTo(f.x+f.w/2-9,f.y-10); g.lineTo(f.x+f.w/2+9,f.y-10);
+    g.lineTo(f.x+f.w/2+6,f.y+8); g.lineTo(f.x+f.w/2-6,f.y+8); g.closePath(); g.fill();
+    g.fillStyle = '#fbf8f2'; rr(g,f.x+f.w-78,f.y-20,58,36,4); g.fill();
+    ['#9db3a4','#17503f','#c5924a','#e8e2d4'].forEach((c,i)=>{
+      g.fillStyle=c; g.fillRect(f.x+f.w-70+i*13,f.y-12,10,20); });
+  }
+  else if(f.t==='coffee'){
+    g.fillStyle = '#8a6f4d';
+    g.beginPath(); g.ellipse(f.x+f.w/2,f.y+f.h/2+4,f.w/2,f.h/2,0,0,7); g.fill();
+    g.fillStyle = '#b08b5e';
+    g.beginPath(); g.ellipse(f.x+f.w/2,f.y+f.h/2-4,f.w/2-4,f.h/2-3,0,0,7); g.fill();
+    g.save(); g.translate(f.x+38,f.y+f.h/2-4); g.rotate(-0.16);
+    g.fillStyle = '#17503f'; rr(g,-22,-6,44,13,2); g.fill();
+    g.fillStyle = '#e8e2d4'; rr(g,-19,-13,38,9,2); g.fill(); g.restore();
+    g.fillStyle = C.brass; g.beginPath(); g.arc(f.x+f.w-34,f.y+f.h/2-2,8,0,7); g.fill();
+    g.fillStyle = '#7c5a38'; g.beginPath(); g.arc(f.x+f.w-34,f.y+f.h/2-2,4.5,0,7); g.fill();
+  }
+  else if(f.t==='chair'){
+    g.fillStyle = f.col; rr(g,f.x,f.y+14,f.w,f.h-8,16); g.fill();
+    g.fillStyle = 'rgba(0,0,0,.16)'; rr(g,f.x+10,f.y+2,f.w-20,22,10); g.fill();
+    g.fillStyle = 'rgba(255,255,255,.4)'; rr(g,f.x+8,f.y+22,f.w-16,16,8); g.fill();
+    g.fillStyle = '#efe9dd'; rr(g,f.x+f.w/2-13,f.y+30,26,20,7); g.fill();
+  }
+  else if(f.t==='floorlamp'){
+    const fl = 0.45 + Math.sin(t/800)*0.06;
+    const gr = g.createRadialGradient(f.x+20,f.y-6,2,f.x+20,f.y-6,58);
+    gr.addColorStop(0,`rgba(255,224,160,${fl})`); gr.addColorStop(1,'rgba(255,224,160,0)');
+    g.fillStyle = gr; g.beginPath(); g.arc(f.x+20,f.y-6,58,0,7); g.fill();
+    g.fillStyle = '#2c2824'; g.beginPath(); g.ellipse(f.x+8,f.y+f.h-6,15,6,0,0,7); g.fill();
+    g.strokeStyle = '#2c2824'; g.lineWidth = 3.5;
+    g.beginPath(); g.moveTo(f.x+8,f.y+f.h-4);
+    g.quadraticCurveTo(f.x+6,f.y-26,f.x+34,f.y-20); g.stroke();
+    g.fillStyle = C.brass;
+    g.beginPath(); g.moveTo(f.x+24,f.y-24); g.lineTo(f.x+46,f.y-18); g.lineTo(f.x+36,f.y-6); g.lineTo(f.x+26,f.y-10); g.closePath(); g.fill();
+  }
+  else if(f.t==='bookcase'){
+    g.fillStyle = '#4a3a26'; rr(g,f.x,f.y,f.w,f.h,6); g.fill();
+    g.fillStyle = '#6d5136'; rr(g,f.x+6,f.y+8,f.w-12,f.h-16,4); g.fill();
+    const bookCols = ['#17503f','#c5924a','#e8e2d4','#7e9a8a','#8a5a3a','#33414b'];
+    for(let sIdx=0;sIdx<4;sIdx++){
+      const sy = f.y+16+sIdx*44;
+      g.fillStyle = 'rgba(255,255,255,.18)'; g.fillRect(f.x+8,sy+32,f.w-16,3);
+      let bx = f.x+11, bi = sIdx*3;
+      while(bx < f.x+f.w-16){
+        const bw = 6 + ((bi*7)%5), bh = 24 + ((bi*11)%7);
+        g.fillStyle = bookCols[bi % bookCols.length];
+        g.fillRect(bx, sy+32-bh, bw, bh);
+        bx += bw + 2; bi++;
+      }
+    }
+  }
+  else if(f.t==='door'){
+    g.fillStyle = f.col; rr(g,f.x,f.y,f.w,f.h,5); g.fill();
+    g.strokeStyle = 'rgba(40,30,18,.4)'; g.lineWidth = 2;
+    rr(g,f.x+9,f.y+12,f.w-18,f.h*0.38,3); g.stroke();
+    rr(g,f.x+9,f.y+f.h*0.58,f.w-18,f.h*0.32,3); g.stroke();
+    g.fillStyle = C.brass; g.beginPath(); g.arc(f.x+f.w-13,f.y+f.h/2,4,0,7); g.fill();
+  }
+  else if(f.t==='tiles'){
+    g.fillStyle = '#5d4630'; g.fillRect(f.x+8,f.y+f.h-4,6,16); g.fillRect(f.x+f.w-14,f.y+f.h-4,6,16);
+    g.fillStyle = '#fbf8f2'; rr(g,f.x,f.y,f.w,f.h,6); g.fill();
+    const tileCols = ['#e9e7e2','#9db3a4','#a57e52','#17503f','#d8c7a8','#33414b'];
+    tileCols.forEach((c,i)=>{
+      const tx = f.x+7+(i%3)*28, ty = f.y+7+Math.floor(i/3)*28;
+      g.fillStyle = c; rr(g,tx,ty,24,24,3); g.fill();
+      if(i===0){ g.strokeStyle='rgba(120,120,115,.55)'; g.lineWidth=1.2;
+        g.beginPath(); g.moveTo(tx+3,ty+14); g.lineTo(tx+12,ty+8); g.lineTo(tx+20,ty+16); g.stroke(); }
+    });
+  }
+  else if(f.t==='totem'){
+    g.fillStyle = C.wallTop; rr(g,f.x,f.y,f.w,f.h,8); g.fill();
+    g.strokeStyle = C.brass; g.lineWidth = 2; rr(g,f.x+5,f.y+5,f.w-10,f.h-10,5); g.stroke();
+    g.fillStyle = '#4a3a26'; rr(g,f.x-4,f.y+f.h-2,f.w+8,8,3); g.fill();
+    g.save(); g.translate(f.x+f.w/2, f.y+f.h/2); g.rotate(-Math.PI/2);
+    g.fillStyle = '#e8ddc8'; g.font = '700 17px Georgia,serif'; g.textAlign='center';
+    g.fillText('РИС · дизайн', 0, 6); g.restore();
+  }
+  else if(f.t==='plant'){
+    g.fillStyle = '#8a6f4d'; rr(g,f.x+8,f.y+26,28,18,5); g.fill();
+    g.strokeStyle = '#4a6b52'; g.lineWidth = 4;
+    const sway = Math.sin(t/900 + f.x) * 2.5;
+    [[-12,-16],[0,-24],[12,-16]].forEach(d=>{
+      g.beginPath(); g.moveTo(f.x+f.w/2,f.y+28);
+      g.quadraticCurveTo(f.x+f.w/2+d[0],f.y+12,f.x+f.w/2+d[0]*1.6+sway,f.y+d[1]); g.stroke();
+    });
+    g.fillStyle = '#5b8266';
+    [[-19,-18],[-4,-27],[14,-20]].forEach(d=>{
+      g.beginPath(); g.ellipse(f.x+f.w/2+d[0]*1.6+sway, f.y+d[1], 6, 3.5, d[0]/8, 0, 7); g.fill();
+    });
+  }
+  else if(f.t==='bench'){
+    g.fillStyle = f.col || C.wood; rr(g,f.x,f.y,f.w,f.h,8); g.fill();
+    g.fillStyle = C.brassD; g.fillRect(f.x+8,f.y+f.h-8,f.w-16,4);
+  }
+}
+
+/* ================= персонаж ================= */
+function drawPlayer(g){
+  const p = player, bob = p.moving ? Math.abs(Math.sin(p.walk)) * 3 : 0;
+  g.save(); g.translate(p.x, p.y + 6); g.scale(1.38, 1.38); g.translate(-p.x, -p.y - 6);
+  g.fillStyle = 'rgba(50,38,22,.22)';
+  g.beginPath(); g.ellipse(p.x, p.y+6, 17, 6, 0, 0, 7); g.fill();
+  const swing = p.moving ? Math.sin(p.walk) * 8 : 0;
+  /* ноги и обувь */
+  g.strokeStyle = '#33302b'; g.lineWidth = 6; g.lineCap = 'round';
+  g.beginPath(); g.moveTo(p.x-5, p.y-6-bob); g.lineTo(p.x-5+swing*0.4, p.y+5); g.stroke();
+  g.beginPath(); g.moveTo(p.x+5, p.y-6-bob); g.lineTo(p.x+5-swing*0.4, p.y+5); g.stroke();
+  g.fillStyle = '#5d4630';
+  g.beginPath(); g.ellipse(p.x-5+swing*0.4, p.y+6, 5, 2.6, 0, 0, 7); g.fill();
+  g.beginPath(); g.ellipse(p.x+5-swing*0.4, p.y+6, 5, 2.6, 0, 0, 7); g.fill();
+  /* пальто: светлая основа + оттенок сбоку + разрез */
+  g.fillStyle = '#d9c7a3';
+  g.beginPath();
+  g.moveTo(p.x-11, p.y-26-bob); g.lineTo(p.x+11, p.y-26-bob);
+  g.lineTo(p.x+13, p.y-4-bob); g.lineTo(p.x-13, p.y-4-bob); g.closePath(); g.fill();
+  g.fillStyle = 'rgba(120,90,40,.18)';
+  g.beginPath();
+  g.moveTo(p.x+2, p.y-26-bob); g.lineTo(p.x+11, p.y-26-bob);
+  g.lineTo(p.x+13, p.y-4-bob); g.lineTo(p.x+2, p.y-4-bob); g.closePath(); g.fill();
+  g.strokeStyle = 'rgba(70,52,28,.5)'; g.lineWidth = 1.6;
+  g.beginPath(); g.moveTo(p.x+2, p.y-25-bob); g.lineTo(p.x+2, p.y-5-bob); g.stroke();
+  /* руки качаются в противофазе шагу */
+  g.strokeStyle = '#b89b6d'; g.lineWidth = 5.5;
+  g.beginPath(); g.moveTo(p.x-10, p.y-24-bob); g.lineTo(p.x-12-swing*0.35, p.y-9-bob); g.stroke();
+  g.beginPath(); g.moveTo(p.x+10, p.y-24-bob); g.lineTo(p.x+12+swing*0.35, p.y-9-bob); g.stroke();
+  g.fillStyle = '#ecc9a8';
+  g.beginPath(); g.arc(p.x-12-swing*0.35, p.y-8-bob, 2.8, 0, 7); g.fill();
+  g.beginPath(); g.arc(p.x+12+swing*0.35, p.y-8-bob, 2.8, 0, 7); g.fill();
+  /* шарф: обхват шеи + развевающийся хвост */
+  g.fillStyle = C.dark; g.fillRect(p.x-8, p.y-30-bob, 16, 6);
+  const flutter = Math.sin(p.walk * 0.9) * 2.5;
+  g.fillStyle = '#22382f';
+  g.beginPath();
+  g.moveTo(p.x - p.face*6, p.y-27-bob);
+  g.lineTo(p.x - p.face*15, p.y-18-bob + flutter);
+  g.lineTo(p.x - p.face*13, p.y-10-bob + flutter);
+  g.lineTo(p.x - p.face*5, p.y-20-bob); g.closePath(); g.fill();
+  /* голова, волосы и пучок */
+  g.fillStyle = '#ecc9a8'; g.beginPath(); g.arc(p.x, p.y-36-bob, 9.5, 0, 7); g.fill();
+  g.fillStyle = '#2e2118'; g.beginPath(); g.arc(p.x, p.y-40-bob, 9.5, Math.PI, 0); g.fill();
+  g.beginPath(); g.ellipse(p.x - p.face*6, p.y-38-bob, 4.5, 7, 0.3*p.face, 0, 7); g.fill();
+  g.beginPath(); g.arc(p.x - p.face*7, p.y-46-bob, 4.5, 0, 7); g.fill();
+  /* сумка */
+  g.fillStyle = C.brassD; rr(g, p.x + p.face*11 - 5, p.y-18-bob, 11, 13, 3); g.fill();
+  g.restore();
+}
+
+/* ================= метки зон ================= */
+function drawMarker(g,z,t,withLabel){
+  if(withLabel){
+    g.font = '600 17px Inter,sans-serif';
+    const label = z.title, w = g.measureText(label).width + 34;
+    g.fillStyle = 'rgba(13,32,25,.92)'; rr(g, z.x-w/2, z.y-64, w, 34, 17); g.fill();
+    g.fillStyle = '#f4f2ee'; g.textAlign = 'center'; g.fillText(label, z.x, z.y-42);
+    return;
+  }
+  const done = visited.has(z.id);
+  const pulse = (t % 1600) / 1600;
+  g.strokeStyle = done ? 'rgba(58,107,79,.75)' : 'rgba(197,146,74,.85)';
+  g.lineWidth = 3;
+  g.beginPath(); g.arc(z.x, z.y, 20 + pulse*22, 0, 7);
+  g.globalAlpha = 1-pulse; g.stroke(); g.globalAlpha = 1;
+  g.fillStyle = done ? C.ok : C.brass;
+  g.beginPath(); g.arc(z.x, z.y, done ? 13 : 15, 0, 7); g.fill();
+  g.fillStyle = '#fff';
+  g.font = '700 16px Inter,sans-serif'; g.textAlign = 'center';
+  g.fillText(done ? '✓' : 'E', z.x, z.y + 6);
+}
+
+/* ================= панель ================= */
+const panel = document.getElementById('panel');
+function openPanel(z){
+  document.getElementById('panelImg').src = z.img;
+  document.getElementById('panelImg').alt = z.title;
+  document.getElementById('panelTag').textContent = z.tag;
+  document.getElementById('panelTitle').textContent = z.title;
+  document.getElementById('panelSub').textContent = z.sub;
+  document.getElementById('panelText').textContent = z.text;
+  document.getElementById('panelList').innerHTML = z.list.map(li=>`<li>${li}</li>`).join('');
+  const th = document.getElementById('panelThumbs');
+  if(z.thumbs){
+    th.className = 'show'; th.innerHTML = '';
+    z.thumbs.forEach((src,i)=>{
+      const b = document.createElement('button'); if(!i) b.className = 'sel';
+      b.innerHTML = `<img src="${src}" alt="">`;
+      b.addEventListener('click', ()=>{
+        document.getElementById('panelImg').src = src;
+        th.querySelectorAll('button').forEach(x=>x.classList.remove('sel'));
+        b.classList.add('sel');
+      });
+      th.appendChild(b);
+    });
+  } else { th.className = ''; th.innerHTML = ''; }
+  panel.classList.add('open');
+  if(!visited.has(z.id)){
+    visited.add(z.id);
+    updateProgress();
+    if(visited.size === ZONES.length)
+      setTimeout(()=>document.getElementById('finale').classList.add('open'), 650);
+  }
+}
+function closePanel(){ panel.classList.remove('open'); }
+document.getElementById('panelClose').addEventListener('click', closePanel);
+function updateProgress(){
+  const done = visited.size === ZONES.length;
+  document.getElementById('barProgFill').style.width = (visited.size / ZONES.length * 100) + '%';
+  document.getElementById('progressText').textContent = `Осмотрено: ${visited.size} из ${ZONES.length}`;
+  document.getElementById('progress').classList.toggle('done', done);
+}
+document.getElementById('welcomeClose').addEventListener('click', ()=>document.getElementById('welcome').style.display='none');
+document.getElementById('finaleClose').addEventListener('click', ()=>document.getElementById('finale').classList.remove('open'));
+
+/* ================= физика ================= */
+function collide(nx, ny){
+  const r = 13;
+  const boxes = colliders.concat(WALLS);
+  for(const b of boxes){
+    if(nx + r > b.x && nx - r < b.x + b.w && ny + 4 > b.y && ny - 6 < b.y + b.h) return true;
+  }
+  return false;
+}
+function step(dt){
+  const speed = 265;
+  let dx = 0, dy = 0;
+  if(keys.left) dx -= 1;
+  if(keys.right) dx += 1;
+  if(keys.up) dy -= 1;
+  if(keys.down) dy += 1;
+  if(dx || dy){ target = null; }
+  else if(target){
+    const tx = target.x - player.x, ty = target.y - player.y, d = Math.hypot(tx,ty);
+    if(d < 8) target = null; else { dx = tx/d; dy = ty/d; }
+  }
+  const len = Math.hypot(dx,dy);
+  player.moving = len > 0;
+  if(len > 0){
+    dx /= len; dy /= len;
+    if(dx) player.face = dx > 0 ? 1 : -1;
+    player.walk += dt * 11;
+    const nx = player.x + dx * speed * dt, ny = player.y + dy * speed * dt;
+    if(!collide(nx, player.y)) player.x = nx;
+    if(!collide(player.x, ny)) player.y = ny;
+    player.x = Math.min(Math.max(player.x, 80), W-80);
+    player.y = Math.min(Math.max(player.y, 84), H-110);
+  }
+  /* ближайшая зона */
+  activeZone = null;
+  let best = 1e9;
+  for(const z of ZONES){
+    const d = Math.hypot(player.x-z.x, player.y-z.y);
+    if(d < z.r && d < best){ best = d; activeZone = z; }
+  }
+  const pr = document.getElementById('prompt');
+  if(activeZone){
+    document.getElementById('promptText').textContent =
+      (visited.has(activeZone.id) ? 'Ещё раз: ' : 'Смотреть: ') + activeZone.title;
+    pr.classList.add('show');
+  } else pr.classList.remove('show');
+}
+
+/* ================= миникарта ================= */
+function drawMinimap(){
+  mmx.clearRect(0,0,168,108);
+  mmx.fillStyle = '#14342b'; mmx.fillRect(0,0,168,108);
+  mmx.fillStyle = '#d9c19c'; mmx.fillRect(4,4,160,84);
+  for(const z of ZONES){
+    mmx.fillStyle = visited.has(z.id) ? '#3a6b4f' : '#c5924a';
+    mmx.beginPath(); mmx.arc(z.x/W*168, z.y/H*108, 4, 0, 7); mmx.fill();
+  }
+  mmx.fillStyle = '#fff'; mmx.strokeStyle = '#1a1a1a'; mmx.lineWidth = 1.5;
+  mmx.beginPath(); mmx.arc(player.x/W*168, player.y/H*108, 4, 0, 7); mmx.fill(); mmx.stroke();
+}
+
+/* ================= главный цикл ================= */
+let last = performance.now();
+function frame(now){
+  const dt = Math.min((now - last) / 1000, 0.05); last = now;
+  step(dt);
+  const tp = camPos();
+  if(!camSm.init){ camSm.x = tp.x; camSm.y = tp.y; camSm.init = true; }
+  const k = Math.min(1, dt * 7);
+  camSm.x += (tp.x - camSm.x) * k; camSm.y += (tp.y - camSm.y) * k;
+  const s = tp.s, cx = camSm.x, cy = camSm.y;
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+  ctx.fillStyle = C.dark; ctx.fillRect(0,0,VW,VH);
+  ctx.translate(-cx*s, -cy*s); ctx.scale(s,s);
+  ctx.drawImage(bg, 0, 0);
+  /* мебель с сортировкой по Y (2.5D), затем метки зон, затем персонаж — метка не закрывает голову */
+  const drawables = FURN.slice().sort((a,b)=>(a.y+a.h)-(b.y+b.h));
+  for(const f of drawables) drawFurniture(ctx, f, now);
+  for(const z of ZONES) drawMarker(ctx, z, now, false);
+  drawPlayer(ctx);
+  /* цель клика */
+  if(target){
+    ctx.strokeStyle = 'rgba(197,146,74,.9)'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(target.x, target.y, 10, 0, 7); ctx.stroke();
+  }
+  if(activeZone) drawMarker(ctx, activeZone, now, true);
+  drawMinimap();
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+updateProgress();
+/* ?panel=gallery — сразу открыть зону (прямые ссылки и проверка) */
+{
+  const pid = new URLSearchParams(location.search).get('panel');
+  const z = ZONES.find(z => z.id === pid);
+  if(z) openPanel(z);
+}
+</script>
+</body>
+</html>
