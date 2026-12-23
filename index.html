@@ -296,7 +296,7 @@ const ZONES = [
   { id:'entry', x:835, y:885, r:125, tag:'Начало пути', title:'Вход и ресепшн',
     sub:'ул. Буянова, 16 · тёмный фасад, стекло, круглый логотип',
     img:'assets/entrance.jpg',
-    text:'Как на фото с Яндекс Карт: тёмный глянцевый фасад, витрины и вывеска студии ремонта. Сюда приходят с идеей, а уходят с проектом, сметой и сроками.',
+    text:'Сюда приходят с идеей, а уходят с проектом, сметой и сроками.',
     list:['Пн–Пт с 10:00 до 18:00','+7 (846) 205-32-36','Первый разговор — без обязательств'] },
   { id:'gallery', x:310, y:330, r:170, tag:'Портфолио', title:'Галерея проектов',
     sub:'Реализованные квартиры и дизайн-проекты',
@@ -587,9 +587,24 @@ function drawFurniture(g,f,t){
     g.fillStyle = C.wood; rr(g,f.x,f.y+16,f.w,42,8); g.fill();
     g.fillStyle = '#b08b5e'; rr(g,f.x,f.y,f.w,20,8); g.fill();
     [f.x+90, f.x+f.w-150].forEach(mx=>{
-      g.fillStyle = '#17181a'; rr(g,mx,f.y-46,92,58,6); g.fill();
-      g.fillStyle = '#46525e'; g.fillRect(mx+6,f.y-40,80,46);
-      g.fillStyle = '#c9ccd0'; g.fillRect(mx+38,f.y+8,16,8);
+      /* монитор: корпус, экран с интерфейсом, стойка и основание на столе */
+      const bodyG = g.createLinearGradient(0,f.y-48,0,f.y+12);
+      bodyG.addColorStop(0,'#2e3236'); bodyG.addColorStop(1,'#101214');
+      g.fillStyle = bodyG; rr(g,mx,f.y-48,92,60,6); g.fill();
+      g.fillStyle = 'rgba(255,255,255,.28)'; g.fillRect(mx+3,f.y-46,86,2);
+      g.save(); rr(g,mx+4,f.y-44,84,50,4); g.clip();
+      g.fillStyle = '#dde6e8'; g.fillRect(mx+4,f.y-44,84,50);
+      g.fillStyle = '#17503f'; g.fillRect(mx+4,f.y-44,84,9);
+      g.fillStyle = '#9db3a4'; g.fillRect(mx+4,f.y-35,16,41);
+      g.fillStyle = '#c5924a'; g.fillRect(mx+24,f.y-28,30,4);
+      g.fillStyle = 'rgba(23,80,63,.55)';
+      [0,1,2].forEach(i=>g.fillRect(mx+24,f.y-20+i*8,52-i*9,3));
+      g.fillStyle = 'rgba(255,255,255,.16)';
+      g.beginPath(); g.moveTo(mx+10,f.y-44); g.lineTo(mx+38,f.y-44); g.lineTo(mx+20,f.y+6); g.lineTo(mx+4,f.y+6); g.closePath(); g.fill();
+      g.restore();
+      g.fillStyle = '#7ee2a0'; g.beginPath(); g.arc(mx+82,f.y+8,2.2,0,7); g.fill();
+      g.fillStyle = '#1c1e20'; g.fillRect(mx+40,f.y+12,12,7);
+      g.beginPath(); g.ellipse(mx+46,f.y+20,20,4,0,0,7); g.fill();
       /* стул перед столом: спинка со стороны зрителя */
       g.fillStyle = '#22382f'; rr(g,mx+8,f.y+36,76,36,12); g.fill();
       g.fillStyle = '#33503f'; rr(g,mx+14,f.y+40,64,12,6); g.fill();
@@ -614,22 +629,43 @@ function drawFurniture(g,f,t){
     g.fillStyle = C.wallTop; rr(g,f.x,f.y,f.w,f.h,8); g.fill();
     g.fillStyle = 'rgba(244,242,238,.28)';
     for(let x=f.x+12;x<f.x+f.w-8;x+=16) g.fillRect(x,f.y+3,5,f.h-6);
-    g.fillStyle = '#101214'; rr(g,f.x+f.w/2-95,f.y-58,190,74,8); g.fill();
-    /* ТВ листает работы студии */
+    /* телевизор: тень от крепления на стене, рамка с фаской, экран, блик стекла, нижняя планка и саундбар */
     const shows = [
       {img:'c1', cap:'Волжские огни · 112 м²'}, {img:'c2', cap:'Империал · 91 м²'},
       {img:'c3', cap:'Карла Маркса · 97 м²'}, {img:'c4', cap:'Молодогвардейская · 147 м²'},
     ];
     const show = shows[Math.floor(t/3500) % 4];
     const im = IMG[show.img];
-    g.save(); rr(g,f.x+f.w/2-87,f.y-50,174,58,5); g.clip();
+    const tvX = f.x + f.w/2 - 108, tvY = f.y - 74, tvW = 216, tvH = 86;
+    g.fillStyle = 'rgba(0,0,0,.38)'; rr(g,tvX+7,tvY+9,tvW,tvH,8); g.fill();
+    const glow = g.createRadialGradient(tvX+tvW/2, tvY+tvH, 4, tvX+tvW/2, tvY+tvH, 130);
+    glow.addColorStop(0,'rgba(255,240,200,.20)'); glow.addColorStop(1,'rgba(255,240,200,0)');
+    g.fillStyle = glow; g.fillRect(tvX-14, tvY+tvH-8, tvW+28, 52);
+    const bodyG = g.createLinearGradient(0,tvY,0,tvY+tvH);
+    bodyG.addColorStop(0,'#2b2f33'); bodyG.addColorStop(0.85,'#141619'); bodyG.addColorStop(1,'#0b0c0e');
+    g.fillStyle = bodyG; rr(g,tvX,tvY,tvW,tvH,7); g.fill();
+    g.fillStyle = 'rgba(255,255,255,.30)'; g.fillRect(tvX+3,tvY+1.5,tvW-6,2);
+    g.save(); rr(g,tvX+6,tvY+6,tvW-12,tvH-20,4); g.clip();
     if(im && im.complete && im.naturalWidth){
-      const sc = Math.max(174/im.naturalWidth, 58/im.naturalHeight);
-      g.drawImage(im, f.x+f.w/2-87-(im.naturalWidth*sc-174)/2, f.y-50, im.naturalWidth*sc, im.naturalHeight*sc);
-    } else { g.fillStyle = '#33414b'; g.fillRect(f.x+f.w/2-87,f.y-50,174,58); }
+      const sc = Math.max((tvW-12)/im.naturalWidth, (tvH-20)/im.naturalHeight);
+      g.drawImage(im, tvX+6-((im.naturalWidth*sc)-(tvW-12))/2, tvY+6, im.naturalWidth*sc, im.naturalHeight*sc);
+    } else { g.fillStyle = '#33414b'; g.fillRect(tvX+6,tvY+6,tvW-12,tvH-20); }
+    const sheen = g.createLinearGradient(tvX,tvY,tvX+tvW,tvY+tvH);
+    sheen.addColorStop(0,'rgba(255,255,255,.20)'); sheen.addColorStop(0.35,'rgba(255,255,255,.04)');
+    sheen.addColorStop(0.55,'rgba(255,255,255,0)');
+    g.fillStyle = sheen; g.fillRect(tvX,tvY,tvW,tvH);
     g.restore();
+    g.fillStyle = 'rgba(210,215,220,.75)'; g.font='600 9px Inter,sans-serif'; g.textAlign='center';
+    g.fillText('Р И С', tvX + tvW/2, tvY + tvH - 4);
+    g.fillStyle = '#7ee2a0'; g.beginPath(); g.arc(tvX + tvW - 12, tvY + tvH - 6, 2.2, 0, 7); g.fill();
+    /* саундбар под телевизором */
+    const sbX = f.x + f.w/2 - 84;
+    g.fillStyle = '#17181a'; rr(g,sbX,f.y+17,168,10,5); g.fill();
+    g.fillStyle = 'rgba(255,255,255,.22)'; g.fillRect(sbX+6,f.y+18.5,156,1.6);
+    g.fillStyle = 'rgba(210,215,220,.5)';
+    for(let sx = sbX+10; sx < sbX+160; sx += 12){ g.beginPath(); g.arc(sx, f.y+22, 1.4, 0, 7); g.fill(); }
     g.fillStyle = 'rgba(244,242,238,.85)'; g.font='600 11px Inter,sans-serif'; g.textAlign='center';
-    g.fillText(show.cap, f.x+f.w/2, f.y-2);
+    g.fillText(show.cap, f.x+f.w/2, f.y+38);
   }
   else if(f.t==='bed'){
     g.fillStyle = '#5d4630'; rr(g,f.x,f.y-26,f.w,38,12); g.fill();
