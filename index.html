@@ -192,6 +192,22 @@
     .welcome h2{font-size:17px}
     .welcome p{font-size:12.5px}
   }
+
+  /* Architectural editorial UI */
+  :root{--bg:#f4f0e8;--ink:#272927;--muted:#6d6960;--line:#ded8cd;--accent:#a0875e;--accent-2:#755c37;--dark:#272927;--dark-2:#304c43;--shadow:0 12px 40px rgba(34,30,24,.18)}
+  .topbar{padding:10px 24px;background:#f8f5ef;backdrop-filter:none;gap:14px;box-shadow:0 3px 14px #2b29201c}
+  .topbar img.logo{width:42px;height:42px}.topbar .company{font-size:23px;letter-spacing:-.02em}.topbar .addr{font-size:11px;letter-spacing:.015em}
+  .pill{border:0;background:transparent;font-weight:500;letter-spacing:.025em;padding:8px 18px;border-left:1px solid var(--line);border-radius:0}
+  .pill .dot{width:7px;height:7px}.pill.done{border-radius:6px}
+  .btn{border-radius:6px;font-weight:600;letter-spacing:.01em}.btn-dark{background:#272927}.btn-gold{background:#806a49}
+  #barProg{height:2px}.welcome{background:#f8f5ef;max-width:332px;border-radius:8px;left:22px;bottom:22px;padding:17px 19px;box-shadow:var(--shadow)}.welcome h2{font-size:21px;letter-spacing:-.025em}.welcome .quote{display:none}.welcome p{font-size:12px;line-height:1.55}.welcome .x{font-size:15px}
+  #prompt{background:#faf7ef;color:#302d27;border:1px solid #d5c6ad;font-weight:500;border-radius:6px;bottom:22px;padding:10px 16px;box-shadow:0 4px 20px #211b172c}#prompt kbd{background:transparent;color:#665434;border:1px solid #b5a68e;font-weight:500}
+  #panel{width:min(390px,calc(100vw - 32px));background:#f8f5ef;border-radius:8px;top:83px;right:22px;border-color:#d6cdbd}#panel .ph{height:230px;background:#d5c9b6}#panel .ph .tag{background:#272927ed;border-radius:3px;letter-spacing:.08em;font-weight:500;font-size:10px}#panel h3{font-size:29px;letter-spacing:-.02em}#panel .body{padding:21px}#panel .sub{font-size:10px;line-height:1.5}#panel p{font-size:14px}#panel ul{font-size:13px}#panel .close{border-radius:5px}
+  #minimap{right:22px;bottom:22px;border-radius:5px;border:1px solid #ded3bf;background:#f4f0e8;box-shadow:var(--shadow);width:184px;height:118px}#panelThumbs button{border-radius:4px}#finale .card{border-radius:10px}
+  @media(max-width:700px){.topbar{padding:8px 10px;gap:8px}.topbar .company{font-size:16px}.topbar img.logo{width:32px;height:32px}.pill{padding:6px 8px}#panel{top:auto;bottom:0;left:0;right:0;width:100%;border-radius:12px 12px 0 0}#panel .ph{height:160px}#panel h3{font-size:24px}.welcome{left:12px;right:12px;max-width:none;padding:12px 16px}#prompt{bottom:20px}}
+  @media(pointer:coarse){#prompt{bottom:calc(145px + env(safe-area-inset-bottom))}.welcome{top:64px;bottom:auto}}
+  @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
 </style>
 </head>
 <body>
@@ -214,7 +230,7 @@
   <button class="x" id="welcomeClose" aria-label="Закрыть">✕</button>
   <h2>Добро пожаловать в шоурум</h2>
   <p class="quote">«От проекта до переезда — с одной компанией»</p>
-  <p class="hint-keys">Пройдитесь по студии: <b>WASD</b> или стрелки (в любой раскладке), клик — идти туда. Подойдите к золотым меткам и нажмите <b>E</b> или <b>Enter</b> — расскажем о каждом уголке. Осмотрите все 6 зон.</p>
+  <p class="hint-keys"><b>WASD</b> / стрелки или клик — движение. Подойдите к метке и нажмите <b>E</b>, чтобы познакомиться с зоной. Исследуйте все 6 зон.</p>
   <p class="hint-touch">Джойстик слева или тап по полу — идти. Подойдите к золотой метке и нажмите круглую кнопку <b>E</b> — расскажем о каждом уголке. Осмотрите все 6 зон.</p>
 </div>
 
@@ -274,8 +290,8 @@ addEventListener('resize', resize); resize();
 
 /* палитра сайта РИС-Дизайн */
 const C = {
-  floor1:'#dec7a5', floor2:'#d5ba94', floorLine:'rgba(120,90,55,.16)',
-  wallTop:'#14342b', wallFront:'#0d2019', sage:'#9db3a4', sageL:'#b9cabd',
+  floor1:'#c3ae91', floor2:'#b39b7d', floorLine:'rgba(80,60,39,.2)',
+  wallTop:'#49463e', wallFront:'#272927', sage:'#9db3a4', sageL:'#b9cabd',
   cream:'#efe9dd', beige:'#d8c7a8', wood:'#a57e52', woodD:'#7c5a38',
   dark:'#26221e', brass:'#c5924a', brassD:'#9c5f22', paper:'#f7f5f2',
   greenFabric:'#17503f', marble:'#e9e7e2',
@@ -375,7 +391,7 @@ const WALLS = [
 ];
 
 /* ================= игрок ================= */
-const player = { x:835, y:930, vx:0, vy:0, face:1, walk:0, moving:false };
+const player = { back:true, x:835, y:930, vx:0, vy:0, face:1, walk:0, moving:false };
 { /* ?at=x,y — старт в точке (для скриншотов и прямых ссылок на зоны) */
   const q = new URLSearchParams(location.search).get('at');
   if(q){ const [x,y] = q.split(',').map(Number); if(x && y){ player.x = x; player.y = y; } }
@@ -408,18 +424,18 @@ try { cv.focus({preventScroll:true}); } catch(_){ cv.focus(); }
 const camSm = {x:0, y:0, init:false};
 function camPos(){
   /* масштаб: на портретных телефонах показываем ~740px мира по ширине, иначе не виден обзор */
-  let s = (VW < VH) ? VW / 740 : Math.max(VW / 1280, VH / 760);
-  s = Math.min(Math.max(s, 0.4), 1.25);
+  let s = (VW < VH) ? Math.max(VW / 740, (VH - 95) / H) : Math.min(VW / 1720, (VH - 72) / 1080);
+  s = Math.min(Math.max(s, 0.35), 1.20);
   const viewW = VW / s, viewH = VH / s;
   const cx = viewW >= W ? (W - viewW) / 2 : Math.min(Math.max(player.x - viewW/2, 0), W - viewW);
-  const cy = viewH >= H ? (H - viewH) / 2 : Math.min(Math.max(player.y - viewH/2, 0), H - viewH);
+  const cy = viewH >= H ? (H - viewH) / 2 - (VW >= VH ? 29 / s : 0) : Math.min(Math.max(player.y - viewH/2, 0), H - viewH);
   return {s, x:cx, y:cy};
 }
 cv.addEventListener('pointerdown', e => {
   try { cv.focus({preventScroll:true}); } catch(_){}
   if (e.target !== cv) return;
   const {s,x,y} = camPos();
-  target = { x: x + e.clientX/s, y: y + e.clientY/s };
+  target = { x: (camSm.init ? camSm.x : x) + e.clientX/s, y: (camSm.init ? camSm.y : y) + e.clientY/s };
 });
 
 /* ================= сенсорный джойстик и кнопка действия ================= */
@@ -463,29 +479,28 @@ function drawStatic(){
   /* пол-ёлочка / доска */
   g.save(); rr(g,62,62,W-124,H-182,10); g.clip();
   g.fillStyle = C.floor1; g.fillRect(62,62,W-124,H-182);
-  let row = 0;
-  for(let y=62; y<H-120; y+=64, row++){
-    for(let x=62 - (row%2)*170; x<W-62; x+=340){
-      g.fillStyle = ((Math.round(x/340) + row) % 2 === 0) ? C.floor1 : C.floor2;
-      g.fillRect(x,y,340,64);
-      g.strokeStyle = C.floorLine; g.lineWidth = 1.5; g.strokeRect(x,y,340,64);
-      g.strokeStyle = 'rgba(120,90,55,.06)';
-      for(let i=1;i<3;i++){ g.beginPath(); g.moveTo(x+10,y+i*20); g.lineTo(x+330,y+i*20+4); g.stroke(); }
+  // Stable oak parquet: individual planks, fine grain and subtle surface sheen.
+  const rng = (n)=>{ const x=Math.sin(n*127.1+311.7)*43758.5453; return x-Math.floor(x); };
+  g.save(); g.translate(W/2,H/2); g.rotate(Math.PI/4);
+  for(let y=-1300,row=0;y<1300;y+=30,row++){
+    for(let x=-1300-(row%2)*77;x<1300;x+=154){
+      const n=(x+1500)*.31+row*11, v=rng(n), a=162+Math.floor(v*30);
+      const gr=g.createLinearGradient(x,y,x,y+30); gr.addColorStop(0,`rgb(${a+23},${a+3},${a-20})`);gr.addColorStop(1,`rgb(${a+11},${a-7},${a-29})`);
+      g.fillStyle=gr;g.fillRect(x,y,154,30);g.strokeStyle='rgba(65,49,32,.31)';g.lineWidth=.8;g.strokeRect(x+.4,y+.4,153.2,29.2);
+      for(let j=0;j<12;j++){const v1=rng(n+j*9.3),v2=rng(n+j*23.4);g.strokeStyle=`rgba(67,50,33,${.025+v1*.085})`;g.lineWidth=.45+v2*.5;const gy=y+v1*29;g.beginPath();g.moveTo(x+1,gy);g.bezierCurveTo(x+49,gy+v2*2-1,x+94,gy-v2*3,x+153,gy+v2);g.stroke();}
     }
   }
-  /* ковры */
-  g.fillStyle = '#e6ddcb'; rr(g,1140,520,470,300,14); g.fill();
-  g.strokeStyle = 'rgba(156,95,34,.35)'; g.lineWidth = 3; rr(g,1156,536,438,268,10); g.stroke();
-  g.fillStyle = '#e9e2d2'; rr(g,120,540,520,340,14); g.fill();
-  g.strokeStyle = 'rgba(156,95,34,.30)'; g.lineWidth = 3; rr(g,136,556,488,308,10); g.stroke();
-  g.fillStyle = 'rgba(23,80,63,.10)';
-  for(let ry=590; ry<840; ry+=52) for(let rx=180; rx<600; rx+=52){
-    g.save(); g.translate(rx,ry); g.rotate(Math.PI/4); g.fillRect(-7,-7,14,14); g.restore();
+  g.restore();
+  const wash=g.createLinearGradient(80,130,W-60,H-130);wash.addColorStop(0,'rgba(255,244,218,.26)');wash.addColorStop(.55,'rgba(255,244,222,.05)');wash.addColorStop(1,'rgba(56,42,29,.12)');g.fillStyle=wash;g.fillRect(62,62,W-124,H-182);
+  function rug(x,y,w,h,base){
+    g.save();g.shadowColor='rgba(50,41,31,.27)';g.shadowBlur=10;g.shadowOffsetY=4;g.fillStyle=base;rr(g,x,y,w,h,4);g.fill();g.restore();
+    g.save();rr(g,x,y,w,h,4);g.clip();for(let j=0;j<h;j+=3){g.strokeStyle=`rgba(74,61,44,${.03+rng(j+x)*.06})`;g.lineWidth=.7;g.beginPath();g.moveTo(x,y+j);g.lineTo(x+w,y+j);g.stroke();}for(let j=0;j<w;j+=3){g.strokeStyle='rgba(255,255,255,.10)';g.beginPath();g.moveTo(x+j,y);g.lineTo(x+j,y+h);g.stroke();}g.strokeStyle='rgba(98,79,55,.25)';g.lineWidth=2;rr(g,x+10,y+10,w-20,h-20,2);g.stroke();g.restore();
   }
+  rug(1140,520,470,300,'#e1d8ca');rug(120,540,520,340,'#e5ddd1');rug(712,755,276,188,'#ddd3c4');rug(128,194,548,245,'#c7c3b4');rug(1040,218,460,205,'#dcd5c7');
   g.restore();
   /* задняя стена (2.5D): галерея слева, рейки по центру, окно студии справа */
-  g.fillStyle = '#ece5d8'; g.fillRect(62,62,W-124,116);
-  g.fillStyle = '#e2e9de'; g.fillRect(1010,62,W-1010-62,116);
+  const wallGrad=g.createLinearGradient(0,62,0,180);wallGrad.addColorStop(0,'#a69b89');wallGrad.addColorStop(.14,'#e6dfd3');wallGrad.addColorStop(1,'#c7bca9');g.fillStyle=wallGrad;g.fillRect(62,62,W-124,116);
+  g.fillStyle = '#c9c5b7'; g.fillRect(1010,62,W-1010-62,116);
   /* рейки по центру, за полкой с образцами */
   g.strokeStyle = 'rgba(23,80,63,.28)'; g.lineWidth = 3;
   for(let x=716;x<1004;x+=18){ g.beginPath(); g.moveTo(x,66); g.lineTo(x,174); g.stroke(); }
@@ -528,7 +543,7 @@ function drawStatic(){
   g.fillStyle = '#3b3733'; g.fillRect(726,H-96,254,26);
   g.fillStyle = 'rgba(190,215,208,.8)'; g.fillRect(740,H-92,100,18); g.fillRect(856,H-92,100,18);
   /* надпись на асфальте */
-  g.fillStyle = 'rgba(255,255,255,.75)'; g.font = '600 21px Georgia, serif'; g.textAlign = 'center';
+  g.fillStyle = 'rgba(255,255,255,.8)'; g.font = '400 17px Georgia, serif'; g.textAlign = 'center';
   g.fillText('СТУДИЯ РЕМОНТА · РИС-Дизайн · ул. Буянова, 16', W/2, H-30);
   /* подпись зоны материалов на стене */
   g.fillStyle = 'rgba(20,52,43,.75)'; g.font = '600 19px Inter, sans-serif'; g.textAlign = 'left';
@@ -537,8 +552,45 @@ function drawStatic(){
 drawStatic();
 
 /* ================= отрисовка мебели ================= */
+// Premium modular sprite sheets. The original drawing routines remain as offline/loading fallbacks.
+const premiumFurniture = loadImg('premiumFurniture','assets/redesign/furniture.png');
+const premiumVisitor = loadImg('premiumVisitor','assets/redesign/visitor.png');
+// Sprite source rectangles deliberately exclude the transparent space between each object.
+const furnitureRects = {
+ desk:[17,91,291,190], creamSofa:[325,105,294,160], greenSofa:[641,103,297,165], bed:[978,21,250,292],
+ night:[71,345,183,257], table:[367,351,213,258], coffee:[633,400,306,187], chair:[981,341,242,265],
+ plant:[54,628,223,285], floorlamp:[376,628,184,285], island:[636,694,305,170], studioDesk:[953,653,296,216],
+ bookcase:[77,933,175,303], tiles:[375,952,194,274], bench:[634,1028,308,137], easel:[1000,928,214,309]
+};
+function spriteReady(im){return im.complete&&im.naturalWidth>0;}
+function softContact(g,cx,y,w,h){g.save();g.fillStyle='rgba(53,42,29,.26)';g.filter='blur(5px)';g.beginPath();g.ellipse(cx+4,y-4,w*.47,Math.max(4,h*.12),0,0,Math.PI*2);g.fill();g.restore();}
+function drawPremiumFurniture(g,f){
+ if(!spriteReady(premiumFurniture))return false;
+ let key=f.t;
+ if(key==='sofa')key=f.col==='#d8c7a8'?'creamSofa':'greenSofa';
+ // Real portfolio art stays in the original easels and TV, not the generated placeholder.
+ if(['easel','tvwall','door','totem','shelf'].includes(key))return false;
+ const rect=furnitureRects[key];if(!rect)return false;
+ const w=f.w, x=f.x, y=f.y+f.h, cx=x+w/2;
+ let dw=w, dh=w*rect[3]/rect[2];
+ const specs={desk:[1.18,102],creamSofa:[1,132],greenSofa:[1,115],bed:[.97,261],night:[1.0,86],table:[1.0,62],coffee:[1,74],chair:[1.05,87],plant:[1.6,100],floorlamp:[1.45,118],island:[1.02,132],studioDesk:[.98,160],bookcase:[1.02,195],tiles:[1.06,110],bench:[1,65]};
+ if(specs[key]){dw=w*specs[key][0];dh=specs[key][1];}
+ softContact(g,cx,y,dw,dh);g.save();g.imageSmoothingQuality='high';g.drawImage(premiumFurniture,...rect,cx-dw/2,y-dh,dw,dh);
+ if(key==='desk'){g.fillStyle='#504537';g.font='600 15px Georgia,serif';g.textAlign='center';g.fillText('РИС-Дизайн',cx,y-12);}
+ g.restore();return true;
+}
+const visitorRects=[ [136,22,171,389],[572,22,181,414],[1020,22,181,391],[1464,22,185,412], [136,456,171,399],[571,456,182,415],[1020,456,181,405],[1463,456,186,414] ];
+function drawPremiumPlayer(g){
+ if(!spriteReady(premiumVisitor))return false;
+ const p=player,frame=p.moving?1+Math.floor(p.walk*.82)%3:0,rect=visitorRects[(p.back?4:0)+frame];
+ const h=78,w=h*rect[2]/rect[3];
+ g.save();g.fillStyle='rgba(37,32,24,.23)';g.filter='blur(3px)';g.beginPath();g.ellipse(p.x+5,p.y+2,15,5,0,0,7);g.fill();g.restore();
+ g.save();g.imageSmoothingQuality='high';g.drawImage(premiumVisitor,...rect,p.x-w/2,p.y-h+3,w,h);g.restore();return true;
+}
+
 function shadow(g,x,y,w,h){ g.fillStyle='rgba(60,45,25,.16)'; rr(g,x+5,y+h-8,w,12,6); g.fill(); }
 function drawFurniture(g,f,t){
+  if(drawPremiumFurniture(g,f))return;
   shadow(g,f.x,f.y,f.w,f.h);
   if(f.t==='easel'){
     g.fillStyle = C.woodD; g.fillRect(f.x+f.w/2-4,f.y+18,8,f.h);
@@ -769,7 +821,7 @@ function drawFurniture(g,f,t){
     }
   }
   else if(f.t==='door'){
-    g.fillStyle = f.col; rr(g,f.x,f.y,f.w,f.h,5); g.fill();
+    const doorGrad=g.createLinearGradient(f.x,f.y,f.x+f.w,f.y+f.h);doorGrad.addColorStop(0,f.col);doorGrad.addColorStop(1,f.col==='#17503f'?'#273b32':'#bdb3a3');g.fillStyle=doorGrad;rr(g,f.x,f.y,f.w,f.h,3);g.fill();
     g.strokeStyle = 'rgba(40,30,18,.4)'; g.lineWidth = 2;
     rr(g,f.x+9,f.y+12,f.w-18,f.h*0.38,3); g.stroke();
     rr(g,f.x+9,f.y+f.h*0.58,f.w-18,f.h*0.32,3); g.stroke();
@@ -815,6 +867,7 @@ function drawFurniture(g,f,t){
 
 /* ================= персонаж ================= */
 function drawPlayer(g){
+  if(drawPremiumPlayer(g))return;
   const p = player, bob = p.moving ? Math.abs(Math.sin(p.walk)) * 3 : 0;
   g.save(); g.translate(p.x, p.y + 6); g.scale(1.38, 1.38); g.translate(-p.x, -p.y - 6);
   g.fillStyle = 'rgba(50,38,22,.22)';
@@ -865,27 +918,15 @@ function drawPlayer(g){
 }
 
 /* ================= метки зон ================= */
-function drawMarker(g,z,t,withLabel){
-  if(withLabel){
-    g.font = '600 17px Inter,sans-serif';
-    const label = z.title, w = g.measureText(label).width + 34;
-    g.fillStyle = 'rgba(13,32,25,.92)'; rr(g, z.x-w/2, z.y-64, w, 34, 17); g.fill();
-    g.fillStyle = '#f4f2ee'; g.textAlign = 'center'; g.fillText(label, z.x, z.y-42);
-    return;
-  }
-  const done = visited.has(z.id);
-  const pulse = (t % 1600) / 1600;
-  g.strokeStyle = done ? 'rgba(58,107,79,.75)' : 'rgba(197,146,74,.85)';
-  g.lineWidth = 3;
-  g.beginPath(); g.arc(z.x, z.y, 20 + pulse*22, 0, 7);
-  g.globalAlpha = 1-pulse; g.stroke(); g.globalAlpha = 1;
-  g.fillStyle = done ? C.ok : C.brass;
-  g.beginPath(); g.arc(z.x, z.y, done ? 13 : 15, 0, 7); g.fill();
-  g.fillStyle = '#fff';
-  g.font = '700 16px Inter,sans-serif'; g.textAlign = 'center';
-  g.fillText(done ? '✓' : 'E', z.x, z.y + 6);
+function drawMarker(g,z,t){
+  const done=visited.has(z.id), active=activeZone===z;
+  g.save();g.shadowColor='rgba(39,30,20,.25)';g.shadowBlur=6;g.shadowOffsetY=2;
+  g.fillStyle=done?'#304c43':'#fffaf0';g.strokeStyle=active?'#85601e':'#a0875e';g.lineWidth=active?3:2;
+  const markY=z.id==='entry'?z.y-64:z.y;
+  g.beginPath();g.arc(z.x,markY,active?12:9,0,Math.PI*2);g.fill();g.stroke();g.shadowColor='transparent';
+  if(done||active){g.fillStyle=done?'#fff':'#806a49';g.font='600 12px Inter,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(done?'✓':'E',z.x,markY+.5);}
+  g.restore();
 }
-
 /* ================= панель ================= */
 const panel = document.getElementById('panel');
 function openPanel(z){
@@ -956,7 +997,7 @@ function step(dt){
   player.moving = len > 0;
   if(len > 0){
     dx /= len; dy /= len;
-    if(dx) player.face = dx > 0 ? 1 : -1;
+    if(dx) player.face = dx > 0 ? 1 : -1; if(Math.abs(dy)>.2)player.back=dy<0;
     player.walk += dt * 11;
     const nx = player.x + dx * speed * dt, ny = player.y + dy * speed * dt;
     if(!collide(nx, player.y)) player.x = nx;
@@ -982,18 +1023,16 @@ function step(dt){
 
 /* ================= миникарта ================= */
 function drawMinimap(){
-  mmx.clearRect(0,0,168,108);
-  mmx.fillStyle = '#14342b'; mmx.fillRect(0,0,168,108);
-  mmx.fillStyle = '#d9c19c'; mmx.fillRect(4,4,160,84);
-  for(const z of ZONES){
-    mmx.fillStyle = visited.has(z.id) ? '#3a6b4f' : '#c5924a';
-    mmx.beginPath(); mmx.arc(z.x/W*168, z.y/H*108, 4, 0, 7); mmx.fill();
-  }
-  mmx.fillStyle = '#fff'; mmx.strokeStyle = '#1a1a1a'; mmx.lineWidth = 1.5;
-  mmx.beginPath(); mmx.arc(player.x/W*168, player.y/H*108, 4, 0, 7); mmx.fill(); mmx.stroke();
+  mmx.clearRect(0,0,168,108);mmx.fillStyle='#f4f0e8';mmx.fillRect(0,0,168,108);
+  mmx.save();mmx.translate(3,3);mmx.scale(162/W,102/H);
+  mmx.fillStyle='#d9ccba';mmx.fillRect(62,62,W-124,H-138);
+  mmx.fillStyle='#70695f';for(const wall of WALLS)mmx.fillRect(wall.x,wall.y,wall.w,wall.h);
+  mmx.fillStyle='#a89d8d';for(const f of FURN)mmx.fillRect(f.x,f.y,f.w,f.h);
+  for(const z of ZONES){mmx.fillStyle=visited.has(z.id)?'#304c43':'#f8f5ef';mmx.strokeStyle='#a0875e';mmx.lineWidth=9;mmx.beginPath();mmx.arc(z.x,z.y,34,0,7);mmx.fill();mmx.stroke();}
+  mmx.fillStyle='#272927';mmx.strokeStyle='#fff';mmx.lineWidth=12;mmx.beginPath();mmx.arc(player.x,player.y,29,0,7);mmx.fill();mmx.stroke();mmx.restore();
 }
-
 /* ================= главный цикл ================= */
+const SORTED_FURN=FURN.slice().sort((a,b)=>(a.y+a.h)-(b.y+b.h));
 let last = performance.now();
 function frame(now){
   const dt = Math.min((now - last) / 1000, 0.05); last = now;
@@ -1004,20 +1043,20 @@ function frame(now){
   camSm.x += (tp.x - camSm.x) * k; camSm.y += (tp.y - camSm.y) * k;
   const s = tp.s, cx = camSm.x, cy = camSm.y;
   ctx.setTransform(DPR,0,0,DPR,0,0);
-  ctx.fillStyle = C.dark; ctx.fillRect(0,0,VW,VH);
+  ctx.fillStyle = '#b7b0a5'; ctx.fillRect(0,0,VW,VH);
   ctx.translate(-cx*s, -cy*s); ctx.scale(s,s);
   ctx.drawImage(bg, 0, 0);
   /* мебель с сортировкой по Y (2.5D), затем метки зон, затем персонаж — метка не закрывает голову */
-  const drawables = FURN.slice().sort((a,b)=>(a.y+a.h)-(b.y+b.h));
-  for(const f of drawables) drawFurniture(ctx, f, now);
-  for(const z of ZONES) drawMarker(ctx, z, now, false);
-  drawPlayer(ctx);
+  const drawables = SORTED_FURN;
+  let playerDrawn=false;
+  for(const f of drawables){ if(!playerDrawn && player.y < f.y+f.h){ drawPlayer(ctx);playerDrawn=true; }drawFurniture(ctx,f,now); }
+  if(!playerDrawn)drawPlayer(ctx);
+  for(const z of ZONES) drawMarker(ctx,z,now);
   /* цель клика */
   if(target){
     ctx.strokeStyle = 'rgba(197,146,74,.9)'; ctx.lineWidth = 3;
     ctx.beginPath(); ctx.arc(target.x, target.y, 10, 0, 7); ctx.stroke();
   }
-  if(activeZone) drawMarker(ctx, activeZone, now, true);
   drawMinimap();
   requestAnimationFrame(frame);
 }
